@@ -494,7 +494,8 @@ function loadText(t,label){
 const flash=()=>{const m=$('main');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');clearTimeout(flash.t);flash.t=setTimeout(()=>m.classList.remove('flash'),2100)};
 const glasov=n=>{const r=n%100;return fmt(n)+" "+(r===1?"glas":r===2?"glasova":r===3||r===4?"glasovi":"glasov")};
 const LOG=[];
-const snap=()=>new Map([...S.M].map(([k,m])=>[k,{zt:m.zt,l:m.zt?m.zup[0].naz:'',maj:m.zt>0&&m.zup[0].prc>.5}]));
+const k2lead=m=>m.k2&&m.k2.zt?[...m.k2.zup].sort((a,b)=>b.gl-a.gl)[0]:null;
+const snap=()=>new Map([...S.M].map(([k,m])=>[k,{zt:m.zt,l:m.zt?m.zup[0].naz:'',maj:m.zt>0&&m.zup[0].prc>.5,r2:m.k2?m.k2.zt:0,r2l:(k2lead(m)||{}).naz||''}]));
 function logDiff(prev){
   const d=String(S.datum||'').match(/T(\d\d:\d\d)/),t=S.src==='sim'&&d?d[1]:new Date().toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'});
   const add=[];
@@ -502,6 +503,9 @@ function logDiff(prev){
     if(!p.zt)add.push({k,t,x,ty:'new'});
     else if(p.l!==a.naz)add.push({k,t,x,ty:'lead'});
     else if(p.maj!==maj)add.push({k,t,x,ty:maj?'maj':'drop'})}
+  /* runoff: first results and lead changes in the second round */
+  for(const [k,m] of S.M){const p=prev.get(k),c=k2lead(m);if(!p||!c)continue;const x='2. krog · '+c.naz+' · '+pc(c.gl/m.k2.zt);
+    if(!p.r2)add.push({k,t,x,ty:'new'});else if(p.r2l&&p.r2l!==c.naz)add.push({k,t,x,ty:'lead'})}
   const ord={lead:0,maj:1,drop:2,new:3};add.sort((a,b)=>ord[a.ty]-ord[b.ty]);
   LOG.forEach(e=>e.n=0);add.forEach(e=>e.n=1);LOG.unshift(...add);LOG.length=Math.min(LOG.length,200);S.logTotal=(S.logTotal||0)+add.length;
 }
