@@ -149,7 +149,7 @@ details.sec>summary span{color:var(--dim);font-weight:400;letter-spacing:.04em}
 .tug-l{font-size:10px;color:var(--dim);margin-top:6px}
 .shotbtn{float:right;font:inherit;font-size:10px;letter-spacing:.1em;padding:3px 8px;background:none;color:var(--g);border:1px solid var(--g);cursor:pointer}.shotbtn:disabled{opacity:.6;cursor:wait}
 .shot-wrap{position:fixed;left:-10000px;top:0}.shot{width:720px;padding:22px 24px 18px;color:var(--txt);font-family:inherit;font-size:13px;box-sizing:border-box}
-.shot .ro-row{font-size:13px;padding:7px 2px}.shot .ro-k{margin-bottom:12px}
+.shot .ro-row{font-size:13px;padding:7px 2px}.shot.cmp .ro-row{font-size:12px;padding:4px 2px}.shot.cmp .ro-c{display:none}.shot h3{margin:16px 0 8px}.shot .ro-k{margin-bottom:12px}
 .shot-h{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.shot-h b{color:var(--g)}
 .shot-t{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--g);margin-bottom:10px}
 .shot-f{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.08em;color:var(--dim)}
@@ -992,38 +992,41 @@ async function shotFonts(){
     for(const u of urls){const b=await (await fetch(u)).blob();const d=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});css=css.split(u).join(d)}
     SHOTF=css}catch(e){SHOTF=''}
   return SHOTF}
-async function shotRunoff(btn){
+async function shotRunoff(btn,full){
   const src=$('#runoff');if(!src)return;btn.disabled=true;const lbl=btn.textContent;btn.textContent='PRIPRAVLJAM …';
   try{
     await loadH2I();
     const rows=[...src.querySelectorAll('.ro-row')],tiles=src.querySelector('.ro-k'),sw=src.querySelector('.swing'),cap=sw&&sw.nextElementSibling;
     const tallyH=[...src.querySelectorAll('h3')].find(h=>h.textContent.startsWith('NOVI ŽUPANI'));
     const tally=[];if(tallyH){let n=tallyH.nextElementSibling;while(n){tally.push(n);n=n.nextElementSibling}}
-    /* images about as tall as they are wide, so they stay readable in a chat preview: the summary with the closest runoffs first, then ten per image */
-    const parts=[],first=tiles?6:10;
-    for(let i=0;i<rows.length;){const n=i===0?first:10;parts.push({t:'Dvoboji '+(i+1)+'–'+Math.min(rows.length,i+n)+' od '+rows.length+' (najtesnejši najprej)',n:(i===0&&tiles?[tiles]:[]).concat(rows.slice(i,i+n)),list:1});i+=n}
-    if(sw)parts.push({t:'Premik med krogoma',n:[sw.previousElementSibling&&sw.previousElementSibling.tagName==='H3'?null:null,sw,cap].filter(Boolean)});
-    if(tallyH)parts.push({t:'Novi župani po predlagatelju (2. krog)',n:tally});
+    /* by default two images: the summary with the closest runoffs, and the chart with the tally; the rest of the runoffs only on request, in compact images of 15 */
+    const parts=[],first=tiles?7:10,tl=document.createElement('h3');tl.textContent='NOVI ŽUPANI PO PREDLAGATELJU';
+    parts.push({t:rows.length?'Najtesnejši dvoboji'+(rows.length>first?' ('+Math.min(first,rows.length)+' od '+rows.length+')':''):'Drugi krog',n:(tiles?[tiles]:[]).concat(rows.slice(0,first)),list:1});
+    if(sw||tallyH)parts.push({t:sw?'Premik med krogoma':'Novi župani po predlagatelju',n:[sw,cap].filter(Boolean).concat(sw&&tallyH?[tl]:[],tally)});
+    const rest=rows.length-first,per=rest>0?Math.ceil(rest/Math.ceil(rest/15)):0;
+    if(full)for(let i=first;i<rows.length;i+=per)parts.push({t:'Ostali dvoboji '+(i+1)+'–'+Math.min(rows.length,i+per)+' od '+rows.length,n:rows.slice(i,i+per),list:1,cmp:1});
     const cs=getComputedStyle(document.body),bg=cs.backgroundColor,out=[];
     for(let k=0;k<parts.length;k++){
-      const p=parts[k],box=document.createElement('div');box.className='shot';box.style.background=bg;
+      const p=parts[k],box=document.createElement('div');box.className='shot'+(p.cmp?' cmp':'');box.style.background=bg;
       box.innerHTML='<div class="shot-h"><span><b>LV2026</b> · RUNOFF WATCH · 2. KROG 29. 11.</span><span>'+(k+1)+' / '+parts.length+'</span></div><div class="shot-t">'+esc(p.t)+'</div>';
       const body=document.createElement('div');if(p.list)body.className='ro-list';p.n.forEach(e=>{const c=e.cloneNode(true);if(c.matches&&c.matches('p.note'))c.innerHTML=c.innerHTML.replace('; klik odpre občino','');body.appendChild(c)});box.appendChild(body);
       const f=document.createElement('div');f.className='shot-f';f.textContent='collarcore.github.io/lv2026 · stanje DVK '+stamp(S.datum)+(STAT&&Object.values(STAT.k2||{}).some(e=>/^Z\|.*\|[1-9]/m.test(e.rows))?'':' · izidov še ni');box.appendChild(f);
       const wrap=document.createElement('div');wrap.className='shot-wrap';wrap.appendChild(box);document.body.appendChild(wrap);
       try{out.push(await htmlToImage.toBlob(box,{pixelRatio:2,backgroundColor:bg,cacheBust:true,fontEmbedCSS:await shotFonts()}))}finally{wrap.remove()}
     }
-    shotModal(out.filter(Boolean));
+    shotModal(out.filter(Boolean),!full&&rest>0?Math.ceil(rest/15):0,btn);
   }catch(e){alert('Slik ni bilo mogoče narediti: '+(e&&e.message||e))}
   finally{btn.disabled=false;btn.textContent=lbl}
 }
-function shotModal(blobs){
+const sl=n=>n%100===1?'slika':n%100===2?'sliki':n%100===3||n%100===4?'slike':'slik';
+function shotModal(blobs,more,btn){
   const urls=blobs.map(b=>URL.createObjectURL(b)),d=document.createElement('div');d.className='shot-m';
   const stamp2=localISO().replace(/-/g,'');
-  d.innerHTML='<div class="shot-in"><div class="shot-top"><b>'+blobs.length+' slik za deljenje</b><span><button data-all>PRENESI VSE</button><button data-x>ZAPRI</button></span></div>'+
+  d.innerHTML='<div class="shot-in"><div class="shot-top"><b>'+blobs.length+' '+sl(blobs.length)+' za deljenje</b><span>'+(more?'<button data-more>+ OSTALI DVOBOJI (+'+more+' '+sl(more)+')</button>':'')+'<button data-all>PRENESI VSE</button><button data-x>ZAPRI</button></span></div>'+
     urls.map((u,i)=>'<figure><img src="'+u+'" alt="Runoff Watch, del '+(i+1)+'"><figcaption><a href="'+u+'" download="lv2026-runoff-'+stamp2+'-'+(i+1)+'.png">prenesi</a>'+(window.ClipboardItem&&navigator.clipboard?' · <button data-cp="'+i+'">kopiraj</button>':'')+'</figcaption></figure>').join('')+'</div>';
   d.onclick=async e=>{const t=e.target;
     if(t===d||t.closest('[data-x]')){urls.forEach(u=>URL.revokeObjectURL(u));d.remove();return}
+    if(t.closest('[data-more]')){urls.forEach(u=>URL.revokeObjectURL(u));d.remove();shotRunoff(btn,1);return}
     if(t.closest('[data-all]')){d.querySelectorAll('a[download]').forEach((a,i)=>setTimeout(()=>a.click(),i*250));return}
     const c=t.closest('[data-cp]');if(c){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobs[+c.dataset.cp]})]);c.textContent='kopirano'}catch(err){c.textContent='ni šlo'}}};
   document.body.appendChild(d);
