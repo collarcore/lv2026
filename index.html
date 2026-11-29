@@ -345,7 +345,7 @@ function applyFeed(){
   }
   for(const d of S.feed)if(/^svet/.test(d.id))parseRows(d.rows).forEach(r=>{const b=S.M.get(key(r.naz));if(b&&r.svet.length){b.svet=r.svet;b.tip=r.tip||b.tip;b.full=true}});
   const k2=S.feed.find(d=>d.id==='krog2');
-  if(k2)parseRows(k2.rows).forEach(r=>{const b=S.M.get(key(r.naz));if(b)b.k2={upr:r.upr,glas:r.glas,zup:r.zup,zt:rankZ(r.zup)}});
+  if(k2)parseRows(k2.rows).forEach(r=>{const b=S.M.get(key(r.naz));if(b)b.k2={upr:r.upr,glas:r.glas,odd:r.odd,zup:r.zup,zt:rankZ(r.zup)}});
   /* results imported from DVK Excel exports win when they are at least as fresh as the automatic capture */
   const base=String(S.datum||'').slice(0,16);let n=0,newest=base,at=S.updated||'';
   for(const [,e] of S.xl){
@@ -360,7 +360,7 @@ function applyFeed(){
     if(put(m)&&has){n++;if(e.ts>newest)newest=e.ts;if(String(e.at||'')>at)at=e.at}
   }
   /* static site: second round, kept apart from the first-round record */
-  if(STAT&&STAT.k2)for(const e of Object.values(STAT.k2)){const r=parseRows(e.rows,true)[0],b=r&&S.M.get(key(r.naz));if(!b)continue;b.k2={upr:r.upr,glas:r.glas,zup:r.zup,zt:rankZ(r.zup)};
+  if(STAT&&STAT.k2)for(const e of Object.values(STAT.k2)){const r=parseRows(e.rows,true)[0],b=r&&S.M.get(key(r.naz));if(!b)continue;b.k2={upr:r.upr,glas:r.glas,odd:r.odd,zup:r.zup,zt:rankZ(r.zup)};
     if(String(e.at||'')>String(S.updated||''))S.updated=e.at;if(b.k2.zt&&String(e.ts||'')>String(S.datum||''))S.datum=e.ts}
   S.xlUsed=n;if(n){S.datum=newest||S.datum;if(n>=200)S.nat=null}
   for(const [,e] of S.xl){if(String(e.at||'')>String(S.updated||''))S.updated=e.at;if(String(e.ts||'')>String(S.datum||''))S.datum=e.ts}
@@ -609,6 +609,24 @@ function render(){
   const nat=S.nat&&S.nat.glas?S.nat:{upr:sumU,glas:sumG};
   const natU=nat.upr?nat.glas/nat.upr:0;
 
+  const R2=A.filter(m=>m.k2);
+  if(R2.length){
+    const r2rep=R2.filter(m=>m.k2.zt>0),U2=R2.reduce((a,m)=>a+(m.k2.upr||0),0),G2=R2.reduce((a,m)=>a+(m.k2.glas||0),0),
+      T2=R2.filter(m=>m.k2.odd&&m.k2.glas),o2=T2.reduce((a,m)=>a+m.k2.odd,0),g2=T2.reduce((a,m)=>a+m.k2.glas,0);
+    $('#live').innerHTML=`
+   <p class="note" style="margin:0 0 8px">DRUGI KROG · 29. 11. · ${R2.length} občin</p>
+   <div class="kpis k5">
+    <div class="kpi"><b>${G2?K(G2,'int'):'–'}</b><small>glasovalo${U2?' od '+fmt(U2):''}</small></div>
+    <div class="kpi"><b>${G2&&U2?K(G2/U2,'pct'):'–'}</b><small>udeležba</small></div>
+    <div class="kpi"><b>${g2?K(Math.min(1,o2/g2),'pct'):'–'}</b><small>preštetih glasovnic</small></div>
+    <div class="kpi"><b>${K(r2rep.length,'int')} / ${R2.length}</b><small>občin z izidi</small></div>
+    <div class="kpi"><b>${stamp(S.datum)}</b><small>stanje pri DVK</small></div>
+   </div>
+   ${r2rep.length?`<div class="prog"><i style="width:${r2rep.length/R2.length*100}%"></i></div>`:''}
+   ${r2rep.length?'':'<p class="note" style="margin:10px 0 0">Izidov drugega kroga še ni. Volišča se zaprejo ob 19:00.</p>'}
+   <p class="note small" style="margin:8px 0 0">1. krog (15. 11.): glasovalo ${fmt(nat.glas)} od ${fmt(nat.upr)} · udeležba ${pc(natU)} · ${rep.length} / ${A.length} občin z izidi.</p>`;
+    show('mayors',rep.length);show('runoff',rep.length);
+  } else {
   $('#live').innerHTML=`
    <div class="kpis k5">
     <div class="kpi"><b>${nat.glas?K(nat.glas,'int'):'–'}</b><small>glasovalo${nat.upr?' od '+fmt(nat.upr):''}</small></div>
@@ -620,6 +638,7 @@ function render(){
    ${rep.length?`<div class="prog"><i style="width:${rep.length/A.length*100}%"></i></div>`:""}
    ${rep.length?'':'<p class="note" style="margin:10px 0 0">Izidov še ni. Volišča se zaprejo v nedeljo ob 19:00; razdelki z župani, drugim krogom in sveti se pokažejo, ko pridejo prvi podatki.</p>'}`;
   show('mayors',rep.length);show('runoff',rep.length);
+  }
 
   const lead=rep.map(m=>({m,a:m.zup[0],b:m.zup[1],maj:m.zup[0].prc>.5}));
   const won=lead.filter(x=>x.maj),ro=lead.filter(x=>!x.maj);
@@ -796,10 +815,15 @@ function renderInfo(){
 
 function renderMuni(){
   const m=S.M.get(S.cur);$('#sel').value=S.cur;
-  let h=`<div class="kpis">
+  const q=m.k2;
+  let h=q?`<div class="kpis">
+    <div class="kpi"><b>${q.glas&&q.upr?pc(q.glas/q.upr):'–'}</b><small>udeležba · 2. krog${m.glas?' (1. krog '+pc(m.udel)+')':''}</small></div>
+    <div class="kpi"><b>${q.glas?fmt(q.glas):'–'}</b><small>glasovalo · 2. krog${m.glas?' (1. krog '+fmt(m.glas)+')':''}</small></div>
+    <div class="kpi"><b>${q.odd&&q.glas?pc(Math.min(1,q.odd/q.glas)):'–'}</b><small>preštetih · 2. krog${q.odd?' · '+fmt(q.odd):''}</small></div>`:`<div class="kpis">
     <div class="kpi"><b>${m.glas?pc(m.udel):'–'}</b><small>udeležba</small></div>
     <div class="kpi"><b>${m.glas?fmt(m.glas):'–'}</b><small>glasovalo</small></div>
-    <div class="kpi"><b>${m.odd?pc(preP(m)):'–'}</b><small>preštetih${m.odd?' · '+fmt(m.odd):''}</small></div>
+    <div class="kpi"><b>${m.odd?pc(preP(m)):'–'}</b><small>preštetih${m.odd?' · '+fmt(m.odd):''}</small></div>`;
+  h+=`
     <div class="kpi"><b>${m.tip===2?'proporc.':m.tip===1?'večinski':'–'}</b><small>sistem za svet</small></div></div>`;
   h+=`<h3>ŽUPAN</h3>`;
   h+=m.zt?m.zup.map(c=>bar(c.naz,(c.pred||'')+(isM(key(m.naz),c.naz)?' · na položaju':'')+prej(m,c.naz),c.prc,1,group(c.pred).c,pc(c.prc)+' · '+fmt(c.gl),50)).join('')+`<p class="note" style="margin-top:10px">${m.zup[0].prc>.5?'Vodilni je trenutno nad 50 %.':'Nihče nad 50 % — kaže na drugi krog.'} Rdeča črta označuje 50 %.</p>`
