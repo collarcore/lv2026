@@ -211,7 +211,7 @@ section:nth-of-type(2n)>h2::before{animation-delay:1.1s}section:nth-of-type(3n)>
 .log li:last-child{border:0}.log li.new{animation:lin .5s ease-out backwards}
 .log time{color:var(--dim)}.log b{color:var(--hi);font-weight:700}.log span{color:var(--dim)}
 .inc{font-style:normal;font-size:10px;letter-spacing:.08em;color:var(--g);white-space:nowrap}
-.incs{color:var(--g)!important;white-space:nowrap}
+.incs{color:var(--g)!important;white-space:nowrap}.ro-inc{display:block;font-size:.8em;letter-spacing:.06em;color:var(--g);opacity:.85;margin-top:1px}
 .solo{font-style:normal;font-size:10px;letter-spacing:.08em;color:var(--amb);white-space:nowrap}
 .tag{font-size:10px;letter-spacing:.06em;white-space:nowrap}
 .t-new{color:var(--dim)}.t-lead{color:var(--amb)}.t-maj{color:var(--g)}.t-drop{color:var(--red)}
@@ -702,7 +702,7 @@ function render(){
       (inc.length?'<div class="kpi"><b>'+(incD.length?incW.length+' / '+incD.length:'– / '+inc.length)+'</b><small>sedanji župani obdržali</small></div>':'')+(()=>{const T=done.map(x=>x.m).filter(m=>m.k2.upr&&m.k2.glas&&m.upr&&m.glas);if(!T.length)return '';const u2=T.reduce((a,m)=>a+m.k2.glas,0)/T.reduce((a,m)=>a+m.k2.upr,0),u1=T.reduce((a,m)=>a+m.glas,0)/T.reduce((a,m)=>a+m.upr,0);return '<div class="kpi"><b>'+pc(u2)+'</b><small>udeležba v 2. krogu (1. krog '+pc(u1)+', '+pp(u2-u1)+')</small></div>'})()+'</div>'+
       '<p class="note">'+(done.length?'Najtesnejši najprej. Črta na sredini je 50 %; levo je prvouvrščeni iz 1. kroga.':'Vseh '+RO.length+' dvobojev, najtesnejši (po 1. krogu) najprej. Črtkano je razmerje med kandidatoma v 1. krogu; ko pridejo izidi, se črte napolnijo.')+'</p>'+
       '<div class="ro-list">'+RO.map(({m,P})=>'<button class="ro-row" data-m="'+key(m.naz)+'"><span class="ro-n">'+esc(m.naz)+(P.flip?' <span class="flip">PREOBRAT</span>':P.tie?' <span class="flip tie">IZENAČENO</span>':'')+(m.k2.odd&&m.k2.glas?'<small class="ro-c">prešteto '+pc(Math.min(1,m.k2.odd/m.k2.glas))+'</small>':'')+'</span>'+
-        '<span class="ro-a">'+esc(P.A.c.naz)+'</span><b class="ro-pa">'+(P.res?pc(P.p):'')+'</b>'+tug(P,true)+'<b class="ro-pb">'+(P.res?pc(1-P.p):'')+'</b><span class="ro-b">'+esc(P.B.c.naz)+'</span></button>').join('')+'</div>'+swingSvg(RO)+
+        '<span class="ro-a">'+esc(P.A.c.naz)+(isM(key(m.naz),P.A.c.naz)?'<small class="ro-inc">na položaju</small>':'')+'</span><b class="ro-pa">'+(P.res?pc(P.p):'')+'</b>'+tug(P,true)+'<b class="ro-pb">'+(P.res?pc(1-P.p):'')+'</b><span class="ro-b">'+esc(P.B.c.naz)+(isM(key(m.naz),P.B.c.naz)?'<small class="ro-inc">na položaju</small>':'')+'</span></button>').join('')+'</div>'+swingSvg(RO)+
       (tw.length?'<h3>NOVI ŽUPANI PO PREDLAGATELJU (2. KROG)</h3>'+tw.map(([l,[n,c]])=>bar(l,'',n,done.length,c,String(n))).join(''):'');
   } else {
   const r=ro.filter(x=>x.b).map(x=>({...x,d:x.a.prc-x.b.prc})).sort((a,b)=>a.d-b.d).slice(0,12);
@@ -870,7 +870,7 @@ function renderMap(tur){
 }
 function renderInfo(){
   const m=S.M.get(S.hov||S.cur),l=leadList(m),natU=S.natU||0;
-  $('#mapinfo').innerHTML=`<div><b>${esc(m.naz)}</b><br><span style="color:var(--dim)">${m.glas?'udeležba '+pc(m.udel)+' ('+pp(m.udel-natU)+')':'udeležba –'}<br>Župan: ${pair(m)?(()=>{const P=pair(m);return '2. krog · '+esc(P.A.c.naz)+(P.res?' '+pc(P.p):'')+' : '+(P.res?pc(1-P.p)+' ':'')+esc(P.B.c.naz)+(P.flip?' · <span style="color:var(--red)">preobrat</span>':P.res?'':' (izidov še ni)')})():m.zt?esc(m.zup[0].naz)+(isM(key(m.naz),m.zup[0].naz)?' <span class="incs">[na položaju]</span>':'')+' · '+esc(m.zup[0].pred||'–')+' · '+pc(m.zup[0].prc)+(m.zup[1]?' · prednost '+(marg(m)*100).toFixed(1).replace('.',',')+'\u00a0o.\u00a0t.':' · brez protikandidata'):preZ(m)}<br>Svet: ${!hasS(m)?preS(m):maj(m)?'večinski sistem · izvoljenih '+m.svet.filter(x=>x.izv==1).length:l?esc(l.naz)+' · '+(m.full?pc(l.prc):glasov(l.gl))+(l.man?' · mandati:\u00a0'+l.man:''):'ni podatkov'}</span></div>`+(S.hov&&S.hov!==S.cur?'':'<button id="open">PODROBNO</button>');
+  $('#mapinfo').innerHTML=`<div><b>${esc(m.naz)}</b><br><span style="color:var(--dim)">${m.glas?'udeležba '+pc(m.udel)+' ('+pp(m.udel-natU)+')':'udeležba –'}<br>Župan: ${pair(m)?(()=>{const P=pair(m);const I=c=>isM(key(m.naz),c)?' <span class="incs">[na položaju]</span>':'';return '2. krog · '+esc(P.A.c.naz)+I(P.A.c.naz)+(P.res?' '+pc(P.p):'')+' : '+(P.res?pc(1-P.p)+' ':'')+esc(P.B.c.naz)+I(P.B.c.naz)+(P.flip?' · <span style="color:var(--red)">preobrat</span>':P.res?'':' (izidov še ni)')})():m.zt?esc(m.zup[0].naz)+(isM(key(m.naz),m.zup[0].naz)?' <span class="incs">[na položaju]</span>':'')+' · '+esc(m.zup[0].pred||'–')+' · '+pc(m.zup[0].prc)+(m.zup[1]?' · prednost '+(marg(m)*100).toFixed(1).replace('.',',')+'\u00a0o.\u00a0t.':' · brez protikandidata'):preZ(m)}<br>Svet: ${!hasS(m)?preS(m):maj(m)?'večinski sistem · izvoljenih '+m.svet.filter(x=>x.izv==1).length:l?esc(l.naz)+' · '+(m.full?pc(l.prc):glasov(l.gl))+(l.man?' · mandati:\u00a0'+l.man:''):'ni podatkov'}</span></div>`+(S.hov&&S.hov!==S.cur?'':'<button id="open">PODROBNO</button>');
 }
 
 function renderMuni(){
@@ -1329,7 +1329,7 @@ const hasS=m=>m.svet.some(x=>x.gl>0||x.man>0||x.izv==1);
 function tipHtml(m){
   const l=leadList(m),sw=c=>`<i style="background:${c}"></i>`,P=pair(m);
   /* runoff municipalities: the runoff first, the first round as context */
-  const zup2=P?`<dt>Župan · 2. krog</dt><dd>${sw(P.ca)+esc(P.A.c.naz)}${P.res?' '+pc(P.p):''} : ${P.res?pc(1-P.p)+' ':''}${esc(P.B.c.naz)}${P.flip?' <span style="color:var(--red)">· preobrat</span>':P.tie?' · izenačeno':''}${P.res?'':'<small>izidov še ni</small>'}</dd>`+
+  const zup2=P?`<dt>Župan · 2. krog</dt><dd>${sw(P.ca)+esc(P.A.c.naz)}${isM(key(m.naz),P.A.c.naz)?' <span class="incs">[na položaju]</span>':''}${P.res?' '+pc(P.p):''} : ${P.res?pc(1-P.p)+' ':''}${esc(P.B.c.naz)}${isM(key(m.naz),P.B.c.naz)?' <span class="incs">[na položaju]</span>':''}${P.flip?' <span style="color:var(--red)">· preobrat</span>':P.tie?' · izenačeno':''}${P.res?'':'<small>izidov še ni</small>'}</dd>`+
     `<dt>1. krog</dt><dd>${esc(m.zup[0].naz)} · ${pc(m.zup[0].prc)}${m.zup[1]?' · '+esc(m.zup[1].naz)+' · '+pc(m.zup[1].prc):''}</dd>`:'';
   const q=m.k2,st=k2stage(),x=q?t1(m,st):null;
   const tur=q?(q.glas&&q.upr?`<dt>Udeležba 2. krog</dt><dd>${pc(q.glas/q.upr)}${x?' ('+STG[st]+': '+pc(x.g/x.u)+')':''}</dd>`:'')+(m.glas?`<dt>Udeležba 1. krog</dt><dd>${pc(m.udel)}</dd>`:'')+(q.odd&&q.glas?`<dt>Prešteto 2. krog</dt><dd>${pc(Math.min(1,q.odd/q.glas))}</dd>`:'')
