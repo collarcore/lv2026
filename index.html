@@ -818,7 +818,7 @@ function renderMap(tur){
 }
 function renderInfo(){
   const m=S.M.get(S.hov||S.cur),l=leadList(m),natU=S.natU||0;
-  $('#mapinfo').innerHTML=`<div><b>${esc(m.naz)}</b><br><span style="color:var(--dim)">${m.glas?'udeležba '+pc(m.udel)+' ('+pp(m.udel-natU)+')':'udeležba –'}<br>Župan: ${m.zt?esc(m.zup[0].naz)+(isM(key(m.naz),m.zup[0].naz)?' <span class="incs">[na položaju]</span>':'')+' · '+esc(m.zup[0].pred||'–')+' · '+pc(m.zup[0].prc)+(m.zup[1]?' · prednost '+(marg(m)*100).toFixed(1).replace('.',',')+'\u00a0o.\u00a0t.':' · brez protikandidata'):preZ(m)}<br>Svet: ${!hasS(m)?preS(m):maj(m)?'večinski sistem · izvoljenih '+m.svet.filter(x=>x.izv==1).length:l?esc(l.naz)+' · '+(m.full?pc(l.prc):glasov(l.gl))+(l.man?' · mandati:\u00a0'+l.man:''):'ni podatkov'}${m.k2&&m.k2.zt?'<br>2. krog: '+esc(m.k2.zup[0].naz)+' '+pc(m.k2.zup[0].prc):''}</span></div>`+(S.hov&&S.hov!==S.cur?'':'<button id="open">PODROBNO</button>');
+  $('#mapinfo').innerHTML=`<div><b>${esc(m.naz)}</b><br><span style="color:var(--dim)">${m.glas?'udeležba '+pc(m.udel)+' ('+pp(m.udel-natU)+')':'udeležba –'}<br>Župan: ${pair(m)?(()=>{const P=pair(m);return '2. krog · '+esc(P.A.c.naz)+(P.res?' '+pc(P.p):'')+' : '+(P.res?pc(1-P.p)+' ':'')+esc(P.B.c.naz)+(P.flip?' · <span style="color:var(--red)">preobrat</span>':P.res?'':' (izidov še ni)')})():m.zt?esc(m.zup[0].naz)+(isM(key(m.naz),m.zup[0].naz)?' <span class="incs">[na položaju]</span>':'')+' · '+esc(m.zup[0].pred||'–')+' · '+pc(m.zup[0].prc)+(m.zup[1]?' · prednost '+(marg(m)*100).toFixed(1).replace('.',',')+'\u00a0o.\u00a0t.':' · brez protikandidata'):preZ(m)}<br>Svet: ${!hasS(m)?preS(m):maj(m)?'večinski sistem · izvoljenih '+m.svet.filter(x=>x.izv==1).length:l?esc(l.naz)+' · '+(m.full?pc(l.prc):glasov(l.gl))+(l.man?' · mandati:\u00a0'+l.man:''):'ni podatkov'}</span></div>`+(S.hov&&S.hov!==S.cur?'':'<button id="open">PODROBNO</button>');
 }
 
 function renderMuni(){
@@ -833,10 +833,10 @@ function renderMuni(){
     <div class="kpi"><b>${m.odd?pc(preP(m)):'–'}</b><small>preštetih${m.odd?' · '+fmt(m.odd):''}</small></div>`;
   h+=`
     <div class="kpi"><b>${m.tip===2?'proporc.':m.tip===1?'večinski':'–'}</b><small>sistem za svet</small></div></div>`;
-  h+=`<h3>ŽUPAN</h3>`;
+  if(m.k2)h+=`<h3>ŽUPAN — DRUGI KROG</h3>`+(m.k2.zt?faceoff(m)+(m.k2.upr&&m.k2.glas?`<p class="note" style="margin-top:10px">Udeležba: 2. krog ${pc(m.k2.glas/m.k2.upr)}`+(m.upr&&m.glas?` · 1. krog ${pc(m.glas/m.upr)} (${pp(m.k2.glas/m.k2.upr-m.glas/m.upr)})`:'')+`.</p>`:''):(m.k2.zup.length>1?faceoff(m):empty('Čakam na izide drugega kroga.')));
+  h+=m.k2?`<h3>ŽUPAN — 1. KROG (15. 11.)</h3>`:`<h3>ŽUPAN</h3>`;
   h+=m.zt?m.zup.map(c=>bar(c.naz,(c.pred||'')+(isM(key(m.naz),c.naz)?' · na položaju':'')+prej(m,c.naz),c.prc,1,group(c.pred).c,pc(c.prc)+' · '+fmt(c.gl),50)).join('')+`<p class="note" style="margin-top:10px">${m.zup[0].prc>.5?'Vodilni je trenutno nad 50 %.':'Nihče nad 50 % — kaže na drugi krog.'} Rdeča črta označuje 50 %.</p>`
     :m.zup.length?`<p class="note">${solo(m)?'En sam kandidat: izvoljen bo, če prejme večino veljavnih glasov, torej praktično zagotovo.':'Kandidati ('+m.zup.length+'); izidov še ni.'}</p>`+m.zup.map(c=>nrow(c.naz,(c.pred||'')+prej(m,c.naz),group(c.pred).c,solo(m),isM(key(m.naz),c.naz)?TM:'')).join(''):empty('Ni izidov.');
-  if(m.k2)h+=`<h3>ŽUPAN — DRUGI KROG</h3>`+(m.k2.zt?faceoff(m)+(m.k2.upr&&m.k2.glas?`<p class="note" style="margin-top:10px">Udeležba: 2. krog ${pc(m.k2.glas/m.k2.upr)}`+(m.upr&&m.glas?` · 1. krog ${pc(m.glas/m.upr)} (${pp(m.k2.glas/m.k2.upr-m.glas/m.upr)})`:'')+`.</p>`:''):(m.k2.zup.length>1?faceoff(m):empty('Čakam na izide drugega kroga.')));
   h+=`<h3>OBČINSKI SVET</h3>`;
   const L=listTotals(m),seats=L.reduce((a,l)=>a+l.man,0);
   const anyV=m.svet.some(x=>x.gl>0||x.man>0||x.izv==1);
