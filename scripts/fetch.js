@@ -24,7 +24,9 @@ async function get(id,base){
   const w=dom.window,parse=w.eval('parseExport'),candPack=w.eval('candPack');
   let old={xl:{},cand:{},sub:{},code:{}};try{old=JSON.parse(fs.readFileSync(OUT,'utf8'))}catch(e){}
   const out={lv2026:2,at:old.at||'',xl:{...old.xl},cand:{...old.cand},sub:{...old.sub},code:{...old.code},k2:{...(old.k2||{})}};
-  const ids=Array.from({length:215},(_,i)=>String(i+1).padStart(3,'0'));let ok=0,miss=0,fail=0,chg=0;const bad=[],at=now();
+  /* --k2: only the runoff municipalities, without re-reading their (settled) first-round files: about 45 requests instead of 260, so it can run every minute or two */
+  const K2=process.argv.includes('--k2')&&Object.keys(out.k2).length>0;
+  const ids=K2?[...new Set(Object.keys(out.k2).map(k=>out.code[k]).filter(Boolean))].sort():Array.from({length:215},(_,i)=>String(i+1).padStart(3,'0'));let ok=0,miss=0,fail=0,chg=0;const bad=[],at=now();
   const one=async id=>{
     const b=await get(id);if(b===null){miss++;return}if(b===undefined){fail++;return}
     try{
@@ -35,7 +37,7 @@ async function get(id,base){
       const hasC=r=>r.split('\n').some(l=>l[0]==='S'||l[0]==='V'),prev=out.xl[k];
       if(prev&&hasC(prev.rows)&&!hasC(res.rows)){
         if(res.rows.split('\n').filter(l=>l[0]==='Z').length===2&&(!same(out.k2[k],res.rows)||out.k2[k].ts!==res.ts)){out.k2[k]={rows:res.rows,ts:res.ts,at};c=true}
-        if(!DIR){const b1=await get(id,BASE.replace('obcine-xlsx/','prvikrog/obcine-xlsx/'));if(b1){try{const u1=new w.Uint8Array(b1.length);u1.set(b1);const p1=parse(u1.buffer);
+        if(!DIR&&!K2){const b1=await get(id,BASE.replace('obcine-xlsx/','prvikrog/obcine-xlsx/'));if(b1){try{const u1=new w.Uint8Array(b1.length);u1.set(b1);const p1=parse(u1.buffer);
           if(p1.k===k&&hasC(p1.res.rows)&&(!same(out.xl[k],p1.res.rows)||out.xl[k].ts!==p1.res.ts)){out.xl[k]={rows:p1.res.rows,ts:p1.res.ts,at};c=true}}catch(e){}}}
         if(c)chg++;return;
       }

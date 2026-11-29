@@ -63,11 +63,14 @@ jobs:
           while [ $(date +%s) -lt $konec ]; do
             if [ "${MINUTES:-0}" = "0" ] || [ -z "$MINUTES" ]; then
               v_oknu || break
-              # na 6 minut ves volilni dan in večer (DVK objavi udeležbo ob 11. in 16. uri, izide po 19. uri)
-              premor=360
+              # podnevi na 6 minut (DVK objavi udeležbo ob 11. in 16. uri); od 19. ure (18 UTC) do 2. ure na 90 s, a le občine z drugim krogom
+              h=$((10#$(date -u +%H))); d=$(date -u +%m%d)
+              if { [ "$d" = 1129 ] && [ $h -ge 18 ]; } || { [ "$d" = 1130 ] && [ $h -lt 1 ]; }; then premor=90; hitro=1; else premor=360; hitro=0; fi
             fi
             sleep $premor
             git pull -q --rebase origin main || git rebase --abort 2>/dev/null || true
-            node scripts/fetch.js || true
+            krog=$(( ${krog:-0} + 1 ))
+            # vsak 20. krog (pribl. pol ure) vse občine, sicer le drugi krog
+            if [ "${hitro:-0}" = 1 ] && [ $((krog % 20)) -ne 0 ]; then node scripts/fetch.js --k2 || true; else node scripts/fetch.js || true; fi
             objavi
           done
