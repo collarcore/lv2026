@@ -151,8 +151,8 @@ details.sec>summary span{color:var(--dim);font-weight:400;letter-spacing:.04em}
 .swing .sw-h{stroke:var(--txt);stroke-width:1;opacity:.6}.swing .sw-t{fill:var(--dim);font-size:12px;font-family:inherit}.swing .sw-l{fill:var(--txt);font-size:12.5px;font-family:inherit;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .swing .sw-p{cursor:pointer}.swing .sw-p circle{stroke:var(--bg);stroke-width:1.5}.swing .sw-p:hover circle{r:8}
 .ro-k{margin-bottom:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}.ro-list{display:flex;flex-direction:column}
-.ro-row{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(0,1.3fr) auto minmax(60px,1fr) auto minmax(0,1.3fr);gap:8px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;font-size:11px;padding:5px 2px;text-align:left;cursor:pointer}
-.ro-row:hover{background:color-mix(in srgb,var(--g) 6%,transparent)}.ro-n{font-weight:700}.ro-pa,.ro-pb{font-variant-numeric:tabular-nums;white-space:nowrap}.ro-pa:empty,.ro-pb:empty{display:none}.ro-a{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ro-b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-row{display:grid;grid-template-columns:minmax(112px,1.1fr) minmax(0,1.3fr) auto minmax(60px,1fr) auto minmax(0,1.3fr);gap:8px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;font-size:11px;padding:5px 2px;text-align:left;cursor:pointer}
+.ro-row:hover{background:color-mix(in srgb,var(--g) 6%,transparent)}.ro-n{font-weight:700}.ro-c{display:block;font-weight:400;font-size:10px;color:var(--dim);margin-top:2px;white-space:nowrap}.ro-pa,.ro-pb{font-variant-numeric:tabular-nums;white-space:nowrap}.ro-pa:empty,.ro-pb:empty{display:none}.ro-a{text-align:right;overflow-wrap:anywhere}.ro-b{overflow-wrap:anywhere}
 @media(max-width:600px){.ro-row{grid-template-columns:1fr auto auto 1fr;row-gap:3px}.ro-n{grid-column:1/-1}.ro-row .tug{grid-column:1/-1;order:3}.ro-a{text-align:left}.ro-b{text-align:right}}
 .bbar i.est{background:repeating-linear-gradient(135deg,var(--bc) 0 3px,color-mix(in srgb,var(--bc) 35%,var(--bg)) 3px 6px)!important}
 .chips.oc{font-size:11px;color:var(--dim);align-items:center;margin-top:6px}.chips.oc button{padding:2px 8px;font-size:11px}
@@ -688,10 +688,10 @@ function render(){
     const inc=RO.filter(x=>[x.P.A,x.P.B].some(y=>isM(key(x.m.naz),y.c.naz))),incD=inc.filter(x=>x.P.res),incW=incD.filter(x=>{const w=x.P.A.c.gl>=x.P.B.c.gl?x.P.A:x.P.B;return isM(key(x.m.naz),w.c.naz)});
     const W=new Map();done.forEach(x=>{const w=x.P.A.c.gl>=x.P.B.c.gl?x.P.A:x.P.B,g=group(w.c.pred),e=W.get(g.l)||[0,g.c];e[0]++;W.set(g.l,e)});
     const tw=[...W.entries()].sort((a,b)=>b[1][0]-a[1][0]);
-    $('#runoff').innerHTML='<div class="kpis ro-k"><div class="kpi"><b>'+done.length+' / '+RO.length+'</b><small>z izidi</small></div><div class="kpi"><b>'+(done.length?fl.length:'–')+'</b><small>preobratov</small></div>'+
+    $('#runoff').innerHTML='<div class="kpis ro-k"><div class="kpi"><b>'+done.length+' / '+RO.length+'</b><small>z izidi</small></div><div class="kpi"><b>'+(done.length?fl.length:'–')+'</b><small>preobratov</small></div>'+(()=>{const T=RO.map(x=>x.m.k2).filter(q=>q.odd&&q.glas);if(!T.length)return '';const o=T.reduce((a,q)=>a+q.odd,0),g=T.reduce((a,q)=>a+q.glas,0);return '<div class="kpi"><b>'+pc(Math.min(1,o/g))+'</b><small>preštetih glasovnic</small></div>'})()+
       (inc.length?'<div class="kpi"><b>'+(incD.length?incW.length+' / '+incD.length:'– / '+inc.length)+'</b><small>sedanji župani obdržali</small></div>':'')+(()=>{const T=done.map(x=>x.m).filter(m=>m.k2.upr&&m.k2.glas&&m.upr&&m.glas);if(!T.length)return '';const u2=T.reduce((a,m)=>a+m.k2.glas,0)/T.reduce((a,m)=>a+m.k2.upr,0),u1=T.reduce((a,m)=>a+m.glas,0)/T.reduce((a,m)=>a+m.upr,0);return '<div class="kpi"><b>'+pc(u2)+'</b><small>udeležba v 2. krogu (1. krog '+pc(u1)+', '+pp(u2-u1)+')</small></div>'})()+'</div>'+
       '<p class="note">'+(done.length?'Najtesnejši najprej. Črta na sredini je 50 %; levo je prvouvrščeni iz 1. kroga.':'Vseh '+RO.length+' dvobojev, najtesnejši (po 1. krogu) najprej. Črtkano je razmerje med kandidatoma v 1. krogu; ko pridejo izidi, se črte napolnijo.')+'</p>'+
-      '<div class="ro-list">'+RO.map(({m,P})=>'<button class="ro-row" data-m="'+key(m.naz)+'"><span class="ro-n">'+esc(m.naz)+(P.flip?' <span class="flip">PREOBRAT</span>':P.tie?' <span class="flip tie">IZENAČENO</span>':'')+'</span>'+
+      '<div class="ro-list">'+RO.map(({m,P})=>'<button class="ro-row" data-m="'+key(m.naz)+'"><span class="ro-n">'+esc(m.naz)+(P.flip?' <span class="flip">PREOBRAT</span>':P.tie?' <span class="flip tie">IZENAČENO</span>':'')+(m.k2.odd&&m.k2.glas?'<small class="ro-c">prešteto '+pc(Math.min(1,m.k2.odd/m.k2.glas))+'</small>':'')+'</span>'+
         '<span class="ro-a">'+esc(P.A.c.naz)+'</span><b class="ro-pa">'+(P.res?pc(P.p):'')+'</b>'+tug(P,true)+'<b class="ro-pb">'+(P.res?pc(1-P.p):'')+'</b><span class="ro-b">'+esc(P.B.c.naz)+'</span></button>').join('')+'</div>'+swingSvg(RO)+
       (tw.length?'<h3>NOVI ŽUPANI PO PREDLAGATELJU (2. KROG)</h3>'+tw.map(([l,[n,c]])=>bar(l,'',n,done.length,c,String(n))).join(''):'');
   } else {
@@ -778,15 +778,20 @@ function swingSvg(RO){
   for(let v=Math.ceil(x0*10)/10;v<=x1+1e-9;v+=.1)g+='<line x1="'+sx(v)+'" x2="'+sx(v)+'" y1="'+T+'" y2="'+(H-B)+'" class="sw-g"/><text x="'+sx(v)+'" y="'+(H-B+16)+'" text-anchor="middle" class="sw-t">'+P(v)+'</text>';
   for(let v=Math.ceil(y0*10)/10;v<=y1+1e-9;v+=.1)g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+sy(v)+'" y2="'+sy(v)+'" class="sw-g"/><text x="'+(L-6)+'" y="'+(sy(v)+4)+'" text-anchor="end" class="sw-t">'+P(v)+'</text>';
   const a=Math.max(x0,y0),b=Math.min(x1,y1);
-  g+='<line x1="'+sx(a)+'" y1="'+sy(a)+'" x2="'+sx(b)+'" y2="'+sy(b)+'" class="sw-d"/><text x="'+(sx(b)-4)+'" y="'+(sy(b)-7)+'" text-anchor="end" class="sw-t">kot v 1. krogu</text>';
-  g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+sy(.5)+'" y2="'+sy(.5)+'" class="sw-h"/><text x="'+(W-Rm-4)+'" y="'+(sy(.5)+15)+'" text-anchor="end" class="sw-t">50 %: pod črto je zmagal drugouvrščeni</text>';
+  g+='<line x1="'+sx(a)+'" y1="'+sy(a)+'" x2="'+sx(b)+'" y2="'+sy(b)+'" class="sw-d"/>';
+  g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+sy(.5)+'" y2="'+sy(.5)+'" class="sw-h"/>';
   const big=new Set([...D].sort((p,q)=>Math.abs(q.P.p-q.P.f2)-Math.abs(p.P.p-p.P.f2)).slice(0,5).map(d=>d.m.naz));
+  const pts=D.map(({P:Q})=>[sx(Q.f2),sy(Q.p)]),boxes=[],ov=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+  const place=(cx,cy,t)=>{const w=t.length*7.4+4,h=14;for(const [dx,dy,an] of [[9,0,'start'],[-9,0,'end'],[0,-13,'middle'],[0,15,'middle'],[9,-11,'start'],[9,12,'start'],[-9,-11,'end'],[-9,12,'end']]){
+      const x0=an==='start'?cx+dx:an==='end'?cx+dx-w:cx-w/2,b=[x0,cy+dy-h/2-2,x0+w,cy+dy+h/2-2];
+      if(b[0]<L||b[2]>W-Rm||b[1]<T||b[3]>H-B)continue;if(boxes.some(o=>ov(o,b)))continue;if(pts.some(([px,py])=>!(px===cx&&py===cy)&&ov(b,[px-6,py-6,px+6,py+6])))continue;
+      boxes.push(b);return '<text x="'+(cx+dx).toFixed(1)+'" y="'+(cy+dy+4).toFixed(1)+'" text-anchor="'+an+'" class="sw-l">'+esc(t)+'</text>'}return ''};
   D.forEach(({m,P:Q})=>{const cx=sx(Q.f2),cy=sy(Q.p),c=Q.flip?'var(--red)':Q.tie?'var(--amb)':'var(--g)';
     g+='<g class="sw-p" data-m="'+key(m.naz)+'"><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6" fill="'+c+'"/><title>'+esc(m.naz)+': '+esc(Q.A.c.naz)+' – 1. krog med njima '+pc(Q.f2)+', 2. krog '+pc(Q.p)+'</title>'+
-      (big.has(m.naz)?'<text x="'+(cx+8).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" class="sw-l">'+esc(m.naz)+'</text>':'')+'</g>'});
+      (big.has(m.naz)?place(cx,cy,m.naz):'')+'</g>'});
   g+='<text x="'+((L+W-Rm)/2)+'" y="'+(H-6)+'" text-anchor="middle" class="sw-t">delež prvouvrščenega med obema v 1. krogu</text>';
   return '<h3>PREMIK MED KROGOMA</h3><svg class="swing" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Premik med krogoma">'+g+'</svg>'+
-    '<p class="note">Vsaka pika je ena občina. Navpično: delež prvouvrščenega iz 1. kroga v drugem krogu. Nad diagonalo je med krogoma pridobil, pod njo izgubil; rdeče pike so preobrati. Imena so pri petih največjih premikih; klik odpre občino.</p>';
+    '<p class="note">Vsaka pika je ena občina. Navpično: delež prvouvrščenega iz 1. kroga v drugem krogu. Črtkana diagonala je izid kot v 1. krogu: nad njo je med krogoma pridobil, pod njo izgubil. Polna črta je 50 %: pod njo je zmagal drugouvrščeni (rdeče pike, preobrati). Imena so pri petih največjih premikih; klik odpre občino.</p>';
 }
 function faceoff(m){
   const P=pair(m);if(!P)return '';const k=key(m.naz);
