@@ -298,7 +298,13 @@ const BLOCS=[['L',/gibanje svoboda/i],['L',/socialni demokrati|\bsd\b/i],['L',/\
  ['D',/slovensk[ae] demokratsk|\bsds\b/i],['D',/nova slovenija|\bnsi\b/i],['D',/ljudsk[ae] strank|\bsls\b/i],['D',/\bfokus\b/i],['D',/demokrati\.|anžeta logarja/i],['D',/nacionalna stranka|\bsns\b/i],['D',/glas za otroke/i],
  ['S',/resni\.?ca/i],['S',/\bdesus\b|stranka upokojencev/i],['S',/prerod/i],['S',/stranka generacij/i],['S',/stranka krajevnih skupnosti/i]];
 const BLOCN={L:'levi blok',S:'drugo',X:'lokalne liste',D:'desni blok'};
-let OCENE=null,PREJ=null;
+let OCENE=null,PREJ=null,UDEL1=null;
+/* which first-round figure the current runoff turnout should be compared with:
+   DVK reports turnout at 11.00 and 16.00, then the final figure after the polls close */
+function k2stage(){const ts=[...S.M.values()].filter(m=>m.k2&&(m.k2.glas||m.k2.zt));if(!ts.length)return 'final';if(ts.some(m=>m.k2.zt>0))return 'final';
+  const h=+(String(S.datum||'').match(/T(\d\d)/)||[])[1];return isNaN(h)?'final':h<15?'u11':h<19?'u16':'final'}
+const STG={u11:'1. krog ob 11.00',u16:'1. krog ob 16.00',final:'1. krog'};
+function t1(m,st){st=st||k2stage();const r=UDEL1&&UDEL1[key(m.naz)];if(st!=='final'){const x=r&&r[st];return x?{u:x[0],g:x[1]}:null}return m.upr&&m.glas?{u:m.upr,g:m.glas}:null}
 const prej=(m,n)=>{const v=PREJ&&(PREJ[key(m.naz)]||{})[key(n)];return v?' · prej: '+v:''};const OCN={1:'šibka',2:'srednja',3:'močna'},BLW={L:'levo',D:'desno',S:'sredina'};
 try{const v=localStorage.getItem('lv2026-oc');if(v!==null)S0oc=+v}catch(e){}
 const est=(k,n)=>{if(!OCENE||!k||!S.oc)return null;const e=(OCENE[k]||{})[key(n)];return e&&e[1]>=S.oc?e:null};
@@ -415,7 +421,7 @@ async function loadStatic(t){
     try{const u='data.json?t='+Math.floor(Date.now()/20000);
       if(poll&&STAT){try{const h=await fetch(u,{method:'HEAD',cache:'no-store'}),e=h.ok&&h.headers.get('etag');if(e&&e===loadStatic.etag)return}catch(e){}}
       const r=await fetch(u,{cache:'no-store'});loadStatic.etag=r.headers.get('etag')||null;if(!r.ok)throw 0;const j=await r.json();if(!j||!j.xl)throw 0;clearTimeout(t);
-      if(!loadStatic.oc){loadStatic.oc=1;fetch('ocene.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.m){OCENE=x.m;PREJ=x.z||null;render()}}).catch(()=>{})}
+      if(!loadStatic.oc){loadStatic.oc=1;fetch('ocene.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.m){OCENE=x.m;PREJ=x.z||null;render()}}).catch(()=>{});fetch('udel1.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.m){UDEL1=x.m;render()}}).catch(()=>{})}
       if(!INC&&!loadStatic.inc){loadStatic.inc=1;fetch('inc.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.m){INC=x;render()}}).catch(()=>{})}
       if(STAT&&STAT.at===j.at)return;
       if(STAT&&document.hidden){const d=staticDiff(loadStatic.pending||STAT,j),all=staticDiff(STAT,j);loadStatic.pending=j;
@@ -628,7 +634,7 @@ function render(){
    <p class="note" style="margin:0 0 8px">DRUGI KROG · 29. 11. · ${R2.length} občin</p>
    <div class="kpis k5">
     <div class="kpi"><b>${G2?K(G2,'int'):'–'}</b><small>glasovalo${U2?' od '+fmt(U2):''}</small></div>
-    <div class="kpi"><b>${G2&&U2?K(G2/U2,'pct'):'–'}</b><small>udeležba</small></div>
+    <div class="kpi"><b>${G2&&U2?K(G2/U2,'pct'):'–'}</b><small>udeležba${(()=>{const st=k2stage(),T=R2.map(m=>t1(m,st)).filter(Boolean);if(!T.length)return '';const u=T.reduce((a,x)=>a+x.u,0),g=T.reduce((a,x)=>a+x.g,0);return ' · '+STG[st]+': '+pc(g/u)+(G2&&U2?' ('+pp(G2/U2-g/u)+')':'')})()}</small></div>
     <div class="kpi"><b>${g2?K(Math.min(1,o2/g2),'pct'):'–'}</b><small>preštetih glasovnic</small></div>
     <div class="kpi"><b>${K(r2rep.length,'int')} / ${R2.length}</b><small>občin z izidi</small></div>
     <div class="kpi"><b>${stamp(S.datum)}</b><small>stanje pri DVK</small></div>
@@ -830,7 +836,7 @@ function renderMap(tur){
   const mix=(c,p)=>`color-mix(in srgb,var(${c}) ${p}%,var(--nd))`;
   const ramp=(c0,c1)=>`<i class="ramp" style="background:linear-gradient(90deg,${c0},${c1})"></i>`,sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
   const nd=sw('var(--nd)',S.mode==='pred'||S.mode==='zup'||S.mode==='raz'||S.mode==='svet'?'še brez izida':'ni podatkov'),cats=()=>P.map(([k,[v,c]])=>sw(c,esc(k)+' · '+v)).join('')+nd;
-  $('#legend').innerHTML=S.mode==='udel2'?(u2.length?`<span>udeležba v drugem krogu: ${pc(lo2)}${ramp(mix('--cy',25),'var(--cy)')}${pc(hi2)}</span>`:'')+sw('var(--amb)','drugi krog, še brez podatka o udeležbi')+sw('var(--nd)','brez drugega kroga')+(()=>{const R=[...S.M.values()].filter(m=>t2(m)!=null);if(!R.length)return '';const g=R.reduce((a,m)=>a+m.k2.glas,0),u=R.reduce((a,m)=>a+m.k2.upr,0),g1=R.reduce((a,m)=>a+(m.glas||0),0),u1=R.reduce((a,m)=>a+(m.upr||0),0);const fin=R.some(m=>m.k2.zt>0);return '<span>skupaj '+pc(g/u)+(fin?(u1?' · 1. krog v istih občinah '+pc(g1/u1):''):' (vmesni podatek DVK, stanje '+stamp(S.datum)+'; končna udeležba po zaprtju volišč)')+'</span>'})():S.mode==='udel'?(us.length?`<span>${pc(lo)}${ramp(mix('--g',25),'var(--g)')}${pc(hi)}</span>`:'')+nd
+  $('#legend').innerHTML=S.mode==='udel2'?(u2.length?`<span>udeležba v drugem krogu: ${pc(lo2)}${ramp(mix('--cy',25),'var(--cy)')}${pc(hi2)}</span>`:'')+sw('var(--amb)','drugi krog, še brez podatka o udeležbi')+sw('var(--nd)','brez drugega kroga')+(()=>{const R=[...S.M.values()].filter(m=>t2(m)!=null);if(!R.length)return '';const g=R.reduce((a,m)=>a+m.k2.glas,0),u=R.reduce((a,m)=>a+m.k2.upr,0),g1=R.reduce((a,m)=>a+(m.glas||0),0),u1=R.reduce((a,m)=>a+(m.upr||0),0);const st=k2stage(),T=R.map(m=>t1(m,st)).filter(Boolean),tu=T.reduce((a,x)=>a+x.u,0),tg=T.reduce((a,x)=>a+x.g,0);return '<span>skupaj '+pc(g/u)+(tu?' · '+STG[st]+' v istih občinah '+pc(tg/tu)+' ('+pp(g/u-tg/tu)+')':'')+(st==='final'?'':' · vmesni podatek DVK, stanje '+stamp(S.datum))+'</span>'})():S.mode==='udel'?(us.length?`<span>${pc(lo)}${ramp(mix('--g',25),'var(--g)')}${pc(hi)}</span>`:'')+nd
     :S.mode==='odst'?`<span>−15\u00a0o.\u00a0t.${ramp('var(--red)','var(--nd) 50%,var(--g)')}+15\u00a0o.\u00a0t. od državne udeležbe</span>`+nd
     :S.mode==='raz'?`<span>tesno${ramp('var(--c2)',mix('--c2',25))}40+\u00a0o.\u00a0t. prednosti</span>`+nd
     :S.mode==='kand'?'<span>število kandidatov za župana:</span>'+sw('var(--amb)','1 · brez protikandidata')+[[2,28],[3,50],['4–5',75],['6+',100]].map(([t,p])=>sw(mix('--g',p),t)).join('')+nd
@@ -850,7 +856,7 @@ function renderMuni(){
   const m=S.M.get(S.cur);$('#sel').value=S.cur;
   const q=m.k2;
   let h=q?`<div class="kpis">
-    <div class="kpi"><b>${q.glas&&q.upr?pc(q.glas/q.upr):'–'}</b><small>udeležba<i>${m.glas?'1. krog: '+pc(m.udel):'2. krog'}</i></small></div>
+    <div class="kpi"><b>${q.glas&&q.upr?pc(q.glas/q.upr):'–'}</b><small>udeležba<i>${(()=>{const st=k2stage(),x=t1(m,st);return x?STG[st]+': '+pc(x.g/x.u):'2. krog'})()}</i></small></div>
     <div class="kpi"><b>${q.glas?fmt(q.glas):'–'}</b><small>glasovalo<i>${m.glas?'1. krog: '+fmt(m.glas):'2. krog'}</i></small></div>
     <div class="kpi"><b>${q.odd&&q.glas?pc(Math.min(1,q.odd/q.glas)):'–'}</b><small>preštetih<i>2. krog${q.odd?' · '+fmt(q.odd):''}</i></small></div>`:`<div class="kpis">
     <div class="kpi"><b>${m.glas?pc(m.udel):'–'}</b><small>udeležba</small></div>
@@ -858,7 +864,7 @@ function renderMuni(){
     <div class="kpi"><b>${m.odd?pc(preP(m)):'–'}</b><small>preštetih${m.odd?' · '+fmt(m.odd):''}</small></div>`;
   h+=`
     <div class="kpi"><b>${m.tip===2?'proporc.':m.tip===1?'večinski':'–'}</b><small>sistem za svet</small></div></div>`;
-  if(m.k2)h+=`<h3>ŽUPAN — DRUGI KROG</h3>`+(m.k2.zt?faceoff(m)+(m.k2.upr&&m.k2.glas?`<p class="note" style="margin-top:10px">Udeležba: 2. krog ${pc(m.k2.glas/m.k2.upr)}`+(m.upr&&m.glas?` · 1. krog ${pc(m.glas/m.upr)} (${pp(m.k2.glas/m.k2.upr-m.glas/m.upr)})`:'')+`.</p>`:''):(m.k2.zup.length>1?faceoff(m):empty('Čakam na izide drugega kroga.')));
+  if(m.k2)h+=`<h3>ŽUPAN — DRUGI KROG</h3>`+(m.k2.zt?faceoff(m)+(m.k2.upr&&m.k2.glas?(()=>{const st=k2stage(),x=t1(m,st),v=m.k2.glas/m.k2.upr;return `<p class="note" style="margin-top:10px">Udeležba: 2. krog ${pc(v)}`+(x?` · ${STG[st]} ${pc(x.g/x.u)} (${pp(v-x.g/x.u)})`:'')+`.</p>`})():''):(m.k2.zup.length>1?faceoff(m):empty('Čakam na izide drugega kroga.')));
   h+=m.k2?`<h3>ŽUPAN — 1. KROG (15. 11.)</h3>`:`<h3>ŽUPAN</h3>`;
   h+=m.zt?m.zup.map(c=>bar(c.naz,(c.pred||'')+(isM(key(m.naz),c.naz)?' · na položaju':'')+prej(m,c.naz),c.prc,1,group(c.pred).c,pc(c.prc)+' · '+fmt(c.gl),50)).join('')+`<p class="note" style="margin-top:10px">${m.zup[0].prc>.5?'Vodilni je trenutno nad 50 %.':'Nihče nad 50 % — kaže na drugi krog.'} Rdeča črta označuje 50 %.</p>`
     :m.zup.length?`<p class="note">${solo(m)?'En sam kandidat: izvoljen bo, če prejme večino veljavnih glasov, torej praktično zagotovo.':'Kandidati ('+m.zup.length+'); izidov še ni.'}</p>`+m.zup.map(c=>nrow(c.naz,(c.pred||'')+prej(m,c.naz),group(c.pred).c,solo(m),isM(key(m.naz),c.naz)?TM:'')).join(''):empty('Ni izidov.');
