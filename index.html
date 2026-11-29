@@ -364,6 +364,8 @@ function applyFeed(){
     if(String(e.at||'')>String(S.updated||''))S.updated=e.at;if(b.k2.zt&&String(e.ts||'')>String(S.datum||''))S.datum=e.ts}
   S.xlUsed=n;if(n){S.datum=newest||S.datum;if(n>=200)S.nat=null}
   for(const [,e] of S.xl){if(String(e.at||'')>String(S.updated||''))S.updated=e.at;if(String(e.ts||'')>String(S.datum||''))S.datum=e.ts}
+  /* runoff: any DVK update counts for the timestamp (turnout arrives before votes) */
+  if(STAT&&STAT.k2)for(const e of Object.values(STAT.k2)){const r=parseRows(e.rows,true)[0];if(r&&(r.glas||rankZ(r.zup))&&String(e.ts||'')>String(S.datum||''))S.datum=e.ts}
 }
 function refreshFeed(first){
   if(S.src!=='feed')return renderStatus();
