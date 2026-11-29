@@ -4,7 +4,7 @@
 const {JSDOM}=require('jsdom'),fs=require('fs'),path=require('path');
 const arg=n=>{const i=process.argv.indexOf(n);return i>0?process.argv[i+1]:null};
 const BASE=arg('--base')||'https://volitve.dvk-rs.si/lv2026/data/obcine-xlsx/izvoz_',OUT=arg('--out')||'data.json';
-const UA='lv2026-tracker (+https://github.com/collarcore/silver-invention)';
+const UA='lv2026-tracker (+https://github.com/collarcore/lv2026)';
 const di=process.argv.indexOf('--dir'),DIR=di>0?process.argv[di+1]:null;
 const now=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Ljubljana'}).slice(0,16).replace(' ','T');
 async function get(id,base){
