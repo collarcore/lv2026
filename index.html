@@ -1005,7 +1005,7 @@ async function shotRunoff(btn,full){
     if(sw||tallyH)parts.push({t:sw?'Premik med krogoma':'Novi župani po predlagatelju',n:[sw,cap].filter(Boolean).concat(sw&&tallyH?[tl]:[],tally)});
     const rest=rows.length-first,per=rest>0?Math.ceil(rest/Math.ceil(rest/15)):0;
     if(full)for(let i=first;i<rows.length;i+=per)parts.push({t:'Ostali dvoboji '+(i+1)+'–'+Math.min(rows.length,i+per)+' od '+rows.length,n:rows.slice(i,i+per),list:1,cmp:1});
-    const cs=getComputedStyle(document.body),bg=cs.backgroundColor,out=[];
+    const pb=getComputedStyle($('#s-runoff')).backgroundColor,bg=/^rgba\(.*,\s*0\)$|transparent/.test(pb)?getComputedStyle(document.body).backgroundColor:pb,out=[];
     for(let k=0;k<parts.length;k++){
       const p=parts[k],box=document.createElement('div');box.className='shot'+(p.cmp?' cmp':'');box.style.background=bg;
       box.innerHTML='<div class="shot-h"><span><b>LV2026</b> · RUNOFF WATCH · 2. KROG 29. 11.</span><span>'+(k+1)+' / '+parts.length+'</span></div><div class="shot-t">'+esc(p.t)+'</div>';
