@@ -142,7 +142,7 @@ details.sec>summary span{color:var(--dim);font-weight:400;letter-spacing:.04em}
 .fo-s small{color:var(--dim);font-size:10.5px;overflow-wrap:anywhere}.fo-s em{font-style:normal;font-size:22px;font-weight:700;line-height:1.1;margin-top:2px}
 .fo-s .incs{font-size:10px;color:var(--g)}.fo-vs{align-self:center;color:var(--dim);font-size:11px;letter-spacing:.1em}
 .flip.tie{background:var(--amb)}.flip{display:inline-block;vertical-align:1px;color:var(--bg);background:var(--red);padding:3px calc(5px - .08em) 2px 5px;font-size:9.5px;line-height:1;letter-spacing:.08em;font-weight:700}
-.tug{position:relative;display:flex;height:14px;margin:4px 0;background:var(--line)}.tug span{height:100%;transition:width .6s}
+.tug{position:relative;display:flex;height:14px;margin:4px 0;background:var(--line)}.tug span{height:100%;transition:width .6s}.tug span+span{box-shadow:inset 2px 0 0 var(--bg)}
 .tug i{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--txt)}
 .tug.ghost span{opacity:.5;background-image:repeating-linear-gradient(135deg,transparent 0 4px,var(--bg) 4px 6px)!important}
 .tug.mini{height:7px;margin:2px 0}.tug.mini i{top:-2px;bottom:-2px;width:1px;margin-left:0}
@@ -769,7 +769,7 @@ function pair(m){
   const r1=new Map(m.zup.map(c=>[key(c.naz),c])),C=m.k2.zup.map(c=>({c,f:r1.get(key(c.naz))||null}));
   C.sort((a,b)=>((b.f&&b.f.gl)||0)-((a.f&&a.f.gl)||0));
   const [A,B]=C,res=m.k2.zt>0,f2=A.f&&B.f&&(A.f.gl+B.f.gl)?A.f.gl/(A.f.gl+B.f.gl):null,p=res?A.c.gl/m.k2.zt:null;
-  let ca=group(A.c.pred).c,cb=group(B.c.pred).c;if(ca===cb){ca='var(--amb)';cb='var(--cy)'}
+  let ca=group(A.c.pred).c,cb=group(B.c.pred).c;if(ca===cb){cb='color-mix(in srgb,'+ca+' 42%,var(--bg))'}
   const other=m.zt?m.zup.filter(c=>c!==A.f&&c!==B.f).reduce((s,c)=>s+c.gl,0)/m.zt:0;
   return {A,B,res,p,f2,ca,cb,flip:res&&A.c.gl<B.c.gl,tie:res&&A.c.gl===B.c.gl,other};
 }
