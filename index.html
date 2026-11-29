@@ -147,16 +147,16 @@ details.sec>summary span{color:var(--dim);font-weight:400;letter-spacing:.04em}
 .tug.ghost span{opacity:.5;background-image:repeating-linear-gradient(135deg,transparent 0 4px,var(--bg) 4px 6px)!important}
 .tug.mini{height:7px;margin:2px 0}.tug.mini i{top:-2px;bottom:-2px;width:1px;margin-left:0}
 .tug-l{font-size:10px;color:var(--dim);margin-top:6px}
-.shotbtn{float:right;font:inherit;font-size:10px;letter-spacing:.1em;padding:3px 8px;background:none;color:var(--g);border:1px solid var(--g);cursor:pointer}.shotbtn:disabled{opacity:.6;cursor:wait}
+#s-runoff>h2{position:relative;padding-right:150px}.shotbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:22px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;line-height:1;font-family:inherit;font-size:11px;font-weight:400;letter-spacing:.08em;padding:0 calc(10px - .08em) 0 10px;background:none;color:var(--g);border:1px solid var(--g);cursor:pointer;white-space:nowrap;vertical-align:middle}.shotbtn:hover,.shot-top button:hover,.shot-m figcaption button:hover,.shot-m figcaption a:hover{background:rgba(0,255,102,.08)}.shotbtn:disabled{opacity:.6;cursor:wait}
 .shot-wrap{position:fixed;left:-10000px;top:0}.shot{width:720px;padding:22px 24px 18px;color:var(--txt);font-family:inherit;font-size:13px;box-sizing:border-box}
-.shot .ro-row{font-size:13px;padding:7px 2px}.shot.cmp .ro-row{font-size:12px;padding:4px 2px}.shot.cmp .ro-c{display:none}.shot h3{margin:16px 0 8px}.shot .ro-k{margin-bottom:12px}
+.shot .ro-row{font-size:13px;padding:7px 2px}.shot .ro-list>.ro-row:last-child{border-bottom:0}.shot.cmp .ro-row{font-size:12px;padding:4px 2px}.shot.cmp .ro-c{display:none}.shot h3{margin:16px 0 8px}.shot .ro-k{margin-bottom:12px}
 .shot-h{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.shot-h b{color:var(--g)}
 .shot-t{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--g);margin-bottom:10px}
 .shot-f{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.08em;color:var(--dim)}
 .shot-m{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
 .shot-in{background:var(--bg);border:1px solid var(--g);max-width:760px;width:100%;padding:14px}
-.shot-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--g)}.shot-top button,.shot-m figcaption button{font:inherit;font-size:11px;background:none;color:var(--g);border:1px solid var(--g);padding:3px 8px;margin-left:6px;cursor:pointer}
-.shot-m figure{margin:0 0 14px}.shot-m img{width:100%;display:block;border:1px solid var(--line)}.shot-m figcaption{font-size:11px;color:var(--dim);margin-top:4px}.shot-m figcaption a{color:var(--g)}
+.shot-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;color:var(--g)}.shot-top>span{display:flex;flex-wrap:wrap;gap:8px}.shot-top button,.shot-m figcaption button,.shot-m figcaption a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;line-height:1;font-family:inherit;font-size:11px;font-weight:400;letter-spacing:.08em;padding:0 calc(10px - .08em) 0 10px;background:none;color:var(--g);border:1px solid var(--g);cursor:pointer;white-space:nowrap;vertical-align:middle;text-decoration:none}
+.shot-m figure{margin:0 0 14px}.shot-m img{width:100%;display:block;border:1px solid var(--line)}.shot-m figcaption{display:flex;gap:8px;margin-top:6px}
 .swing{width:100%;height:auto;display:block;margin:4px 0}.swing .sw-g{stroke:var(--line);stroke-width:1}.swing .sw-d{stroke:var(--dim);stroke-dasharray:4 4;stroke-width:1}
 .swing .sw-h{stroke:var(--txt);stroke-width:1;opacity:.6}.swing .sw-t{fill:var(--dim);font-size:12px;font-family:inherit}.swing .sw-l{fill:var(--txt);font-size:12.5px;font-family:inherit;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .swing .sw-ln{stroke:var(--dim);stroke-width:1}.swing .sw-p{cursor:pointer}.swing .sw-p circle{stroke:var(--bg);stroke-width:1.5}.swing .sw-p:hover circle{r:8}
@@ -1023,12 +1023,12 @@ function shotModal(blobs,more,btn){
   const urls=blobs.map(b=>URL.createObjectURL(b)),d=document.createElement('div');d.className='shot-m';
   const stamp2=localISO().replace(/-/g,'');
   d.innerHTML='<div class="shot-in"><div class="shot-top"><b>'+blobs.length+' '+sl(blobs.length)+' za deljenje</b><span>'+(more?'<button data-more>+ OSTALI DVOBOJI (+'+more+' '+sl(more)+')</button>':'')+'<button data-all>PRENESI VSE</button><button data-x>ZAPRI</button></span></div>'+
-    urls.map((u,i)=>'<figure><img src="'+u+'" alt="Runoff Watch, del '+(i+1)+'"><figcaption><a href="'+u+'" download="lv2026-runoff-'+stamp2+'-'+(i+1)+'.png">prenesi</a>'+(window.ClipboardItem&&navigator.clipboard?' · <button data-cp="'+i+'">kopiraj</button>':'')+'</figcaption></figure>').join('')+'</div>';
+    urls.map((u,i)=>'<figure><img src="'+u+'" alt="Runoff Watch, del '+(i+1)+'"><figcaption><a href="'+u+'" download="lv2026-runoff-'+stamp2+'-'+(i+1)+'.png">PRENESI</a>'+(window.ClipboardItem&&navigator.clipboard?'<button data-cp="'+i+'">KOPIRAJ</button>':'')+'</figcaption></figure>').join('')+'</div>';
   d.onclick=async e=>{const t=e.target;
     if(t===d||t.closest('[data-x]')){urls.forEach(u=>URL.revokeObjectURL(u));d.remove();return}
     if(t.closest('[data-more]')){urls.forEach(u=>URL.revokeObjectURL(u));d.remove();shotRunoff(btn,1);return}
     if(t.closest('[data-all]')){d.querySelectorAll('a[download]').forEach((a,i)=>setTimeout(()=>a.click(),i*250));return}
-    const c=t.closest('[data-cp]');if(c){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobs[+c.dataset.cp]})]);c.textContent='kopirano'}catch(err){c.textContent='ni šlo'}}};
+    const c=t.closest('[data-cp]');if(c){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobs[+c.dataset.cp]})]);c.textContent='KOPIRANO'}catch(err){c.textContent='NI ŠLO'}}};
   document.body.appendChild(d);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.shotbtn');if(b)shotRunoff(b)});
