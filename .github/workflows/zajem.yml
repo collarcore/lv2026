@@ -63,9 +63,9 @@ jobs:
           while [ $(date +%s) -lt $konec ]; do
             if [ "${MINUTES:-0}" = "0" ] || [ -z "$MINUTES" ]; then
               v_oknu || break
-              # po zaprtju volišč (18:00 UTC na dan volitev) na 6 minut, prej na 15
+              # na dan volitev ves dan na 5 minut (DVK objavi udeležbo ob 11. in 16. uri, izide po 19. uri); sicer na 6
               d=$(date -u +%m%d); h=$((10#$(date -u +%H)))
-              if { [ "$d" = "1115" ] || [ "$d" = "1129" ]; } && [ $h -lt 18 ]; then premor=900; else premor=360; fi
+              if { [ "$d" = "1115" ] || [ "$d" = "1129" ]; } && [ $h -lt 18 ]; then premor=300; else premor=360; fi
             fi
             sleep $premor
             git pull -q --rebase origin main || git rebase --abort 2>/dev/null || true
