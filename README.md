@@ -1,6 +1,8 @@
 # LV2026 // Results Tracker
 
-Sledilnik izidov lokalnih volitev 2026 (212 občin). Stran je `index.html`; podatke bere iz `data.json`.
+Sledilnik izidov lokalnih volitev 2026 (212 občin, 1. krog 15. 11., 2. krog 29. 11.): https://collarcore.github.io/lv2026/
+
+Stran je `index.html`; podatke bere iz `data.json`.
 
 `data.json` samodejno osvežuje opravilo **zajem** (zavihek Actions): prenese izvoze DVK za vse občine in jih pretvori.
 Ročni zagon: Actions → zajem → Run workflow.
